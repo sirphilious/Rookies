@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 NFL Rookie Stats Predictor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #013369;
+            --secondary: #D50A0A;
+            --accent: #FFC20E;
+            --light: #F5F5F5;
+            --dark: #333333;
+            --success: #28a745;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .instructions {
+            background-color: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--accent);
+        }
+        
+        .instructions h2 {
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 1.8rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.6rem;
+        }
+        
+        .form-section {
+            background-color: white;
+            padding: 2.2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .user-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(1, 51, 105, 0.2);
+        }
+        
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .grid-header {
+            font-weight: 700;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            border-radius: 4px;
+        }
+        
+        .rookie-cell {
+            font-weight: 600;
+            padding: 14px;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 4px;
+        }
+        
+        .team-logo {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+        }
+        
+        .stat-cell {
+            padding: 6px;
+        }
+        
+        .stat-input {
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .stat-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(1, 51, 105, 0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+            gap: 1rem;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(to right, var(--secondary), #ff2b2b);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(to right, #b30808, #e00e0e);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-clear {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-share {
+            background: linear-gradient(to right, var(--primary), #0155b7);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-share:hover {
+            background: linear-gradient(to right, #01264e, #01428d);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .comparison-section {
+            background-color: white;
+            padding: 2.2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .comparison-section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .comparison-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .success-message {
+            background-color: var(--success);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: none;
+        }
+        
+        @media (max-width: 900px) {
+            .prediction-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-header {
+                display: none;
+            }
+            
+            .rookie-cell {
+                background-color: var(--primary);
+                color: white;
+                justify-content: center;
+                margin-bottom: 1rem;
+            }
+            
+            .stat-cell {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+                gap: 0.8rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .stat-cell::before {
+                content: attr(data-label);
+                font-weight: 600;
+                text-align: right;
+                color: var(--primary);
+            }
+            
+            .user-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            header, .instructions, .form-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2025 NFL Rookie Stats Predictor</h1>
+            <p class="subtitle">Predict the stats for the top 15 offensive rookies and compare with friends</p>
+        </header>
+        
+        <section class="instructions">
+            <h2><i class="fas fa-info-circle"></i> How It Works</h2>
+            <ul>
+                <li>Fill in your name and email address</li>
+                <li>Predict the 2025 season stats for each of the top 15 offensive rookies</li>
+                <li>Click "Submit Predictions" to save your entries</li>
+                <li>Share this form with your friends to collect their predictions</li>
+                <li>At the end of the season, compare your predictions with actual stats</li>
+            </ul>
+            <p><strong>Note:</strong> This is a demo form. In a real implementation, predictions would be saved to a database.</p>
+        </section>
+        
+        <section class="form-section">
+            <h2><i class="fas fa-edit"></i> Your Predictions</h2>
+            
+            <div class="success-message" id="success-message">
+                <i class="fas fa-check-circle"></i> Your predictions have been successfully submitted!
+            </div>
+            
+            <form id="prediction-form">
+                <div class="user-info">
+                    <div>
+                        <label for="name"><i class="fas fa-user"></i> Your Name</label>
+                        <input type="text" id="name" required placeholder="Enter your name">
+                    </div>
+                    <div>
+                        <label for="email"><i class="fas fa-envelope"></i> Your Email</label>
+                        <input type="email" id="email" required placeholder="Enter your email">
+                    </div>
+                </div>
+                
+                <div class="prediction-grid">
+                    <div class="grid-header">Player</div>
+                    <div class="grid-header">Passing Yards</div>
+                    <div class="grid-header">Passing TDs</div>
+                    <div class="grid-header">Rushing Yards</div>
+                    <div class="grid-header">Total TDs</div>
+                    
+                    <!-- 2025 Rookies -->
+                    <div class="rookie-cell"><span class="team-logo">CAR</span> Bryce Young (QB - CAR)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">HOU</span> C.J. Stroud (QB - HOU)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">IND</span> Anthony Richardson (QB - IND)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">ATL</span> Bijan Robinson (RB - ATL)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">LAC</span> Quentin Johnston (WR - LAC)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">NO</span> Jordan Addison (WR - NO)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">DET</span> Jahmyr Gibbs (RB - DET)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">SEA</span> Jaxon Smith-Njigba (WR - SEA)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">GB</span> Luke Musgrave (TE - GB)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">BAL</span> Zay Flowers (WR - BAL)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">CHI</span> Darnell Wright (OT - CHI)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">TEN</span> Will Levis (QB - TEN)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">NYJ</span> Garrett Wilson (WR - NYJ)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">NE</span> Demario Douglas (WR - NE)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    
+                    <div class="rookie-cell"><span class="team-logo">KC</span> Rashee Rice (WR - KC)</div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                    <div class="stat-cell"><input type="number" class="stat-input" min="0" placeholder="0"></div>
+                </div>
+                
+                <div class="buttons">
+                    <button type="button" class="btn-clear" id="clear-btn">
+                        <i class="fas fa-trash"></i> Clear Form
+                    </button>
+                    <button type="button" class="btn-share" id="share-btn">
+                        <i class="fas fa-share-alt"></i> Share with Friends
+                    </button>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Submit Predictions
+                    </button>
+                </div>
+            </form>
+        </section>
+        
+        <section class="comparison-section" id="comparison-section">
+            <h2><i class="fas fa-chart-line"></i> Prediction Comparison</h2>
+            <p>This section will display at the end of the season when actual stats are available.</p>
+            <!-- Comparison table would be generated here -->
+        </section>
+        
+        <footer>
+            <p>2025 NFL Rookie Stats Predictor | Demo Version | Actual stats will be available after the 2025 NFL season</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('prediction-form');
+            const clearBtn = document.getElementById('clear-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const comparisonSection = document.getElementById('comparison-section');
+            const successMessage = document.getElementById('success-message');
+            
+            // Handle form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                
+                // Show success message
+                successMessage.style.display = 'block';
+                
+                // Scroll to success message
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 5000);
+                
+                // Show comparison section (in demo, just to show what it would look like)
+                comparisonSection.style.display = 'block';
+                comparisonSection.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Clear form
+            clearBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear all your predictions?')) {
+                    form.reset();
+                }
+            });
+            
+            // Share functionality
+            shareBtn.addEventListener('click', function() {
+                const url = window.location.href;
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('Link copied to clipboard! Share this with your friends.');
+                }).catch(err => {
+                    alert('Failed to copy link. Please manually copy the URL from your browser.');
+                });
+            });
+            
+            // Add data labels for mobile responsive design
+            const statCells = document.querySelectorAll('.stat-cell');
+            const labels = ['Passing Yards', 'Passing TDs', 'Rushing Yards', 'Total TDs'];
+            
+            statCells.forEach((cell, index) => {
+                cell.setAttribute('data-label', labels[index % 4]);
+            });
+        });
+    </script>
+</body>
+</html>
